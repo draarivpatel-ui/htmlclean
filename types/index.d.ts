@@ -60,5 +60,5 @@ export declare function createSanitizer(policy?: SanitizePolicy): BoundSanitizer
 
 /** Conservative preset: a small set of inline formatting tags and links. */
 export declare const STRICT_POLICY: Readonly<SanitizePolicy>;
-/** Article//blog preset: headings, lists, tables and common prose markup. */
+/** Article and blog preset: headings, lists, tables and common prose markup. */
 export declare const PROSE_POLICY: Readonly<SanitizePolicy>;
