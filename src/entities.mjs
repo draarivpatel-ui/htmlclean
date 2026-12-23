@@ -72,6 +72,8 @@ const NAMED = Object.freeze({
   lceil: '⌈', rceil: '⌉', lfloor: '⌊', rfloor: '⌋',
   lang: '〈', rang: '〉', loz: '◊', spades: '♠',
   clubs: '♣', hearts: '♥', diams: '♦', apos: "'",
+  euro: '€', dagger: '†', Dagger: '‡', permil: '‰',
+  sbquo: '‚', bdquo: '„', lsaquo: '‹', rsaquo: '›',
 });
 
 // HTML legacy named references that are allowed without a trailing semicolon.
