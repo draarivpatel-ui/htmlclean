@@ -14,7 +14,7 @@ The output changes for some inputs, so stored or compared results may differ fro
 - A space inside a link is written as `%20`. Before, it was deleted and the link pointed somewhere else.
 - A query parameter that looks like an entity name, such as `&copy=2`, is kept.
 - `<frame>` no longer removes the rest of the page.
-- Paragraphs, list items, definitions and table cells that leave out their end tag are closed where a browser closes them. Before, they were nested, and 65 open paragraphs were refused as too deep.
+- Paragraphs, list items, definitions and table cells that leave out their end tag are closed where a browser closes them, as long as the blocks around them have their end tags. Before, they were nested, and 65 open paragraphs were refused as too deep.
 - `&euro;`, `&dagger;`, `&Dagger;`, `&permil;`, `&sbquo;`, `&bdquo;`, `&lsaquo;` and `&rsaquo;` are decoded.
 - Sanitizing a link twice gives the same result.
 - The TypeScript definitions work with `require` under `module: node16`.
