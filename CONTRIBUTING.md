@@ -4,7 +4,7 @@ Thanks for helping improve htmlclean. Security-correctness changes are welcome, 
 
 ## Setup
 
-No install step is required. The repository has zero runtime and zero development dependencies.
+No install step is required. The package has no runtime dependencies. Only the fuzz tests need one, `fast-check`: run `npm ci`, then `npm run test:fuzz`.
 
 ```sh
 npm run build

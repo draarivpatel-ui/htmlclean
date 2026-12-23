@@ -11,3 +11,8 @@ test('import and require each get types in their own module format', () => {
   assert.equal(entry.require.types, './types/index.d.cts');
   assert.ok(read('types/index.d.ts') === read('types/index.d.cts'), 'types differ, run npm run build');
 });
+
+test('version, lockfile and changelog agree', () => {
+  assert.equal(JSON.parse(read('package-lock.json')).version, pkg.version);
+  assert.match(read('CHANGELOG.md'), new RegExp(`^## ${pkg.version.replaceAll('.', '\\.')}\\b`, 'm'));
+});

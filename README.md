@@ -2,9 +2,11 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/draarivpatel-ui/htmlclean/badge)](https://scorecard.dev/viewer/?uri=github.com/draarivpatel-ui/htmlclean)
 
-Zero-dependency, allowlist-based HTML sanitizer for Node.js, Cloudflare Workers, Deno, Bun and edge runtimes. No `jsdom`, no native bindings, no network calls.
+htmlclean takes HTML from people you do not trust and returns HTML that is safe to show on your page. It keeps the tags and attributes you allow and removes scripts, event handlers and unsafe links.
 
-`htmlclean` uses a real character-stream tokenizer and a canonical tree serializer. It never strips tags with regular expressions. Dangerous elements and their content are discarded before serialization, every emitted text and attribute value is escaped, and URLs are decoded then checked against a scheme allowlist.
+It runs on Node.js 18 or newer, has no dependencies and uses no Node-only API, so it is meant for edge runtimes too. The tests run only on Node.js.
+
+It reads the input with a tokenizer and does not strip tags with regular expressions. Dangerous elements and their content are discarded before serialization, every emitted text and attribute value is escaped, and URLs are decoded then checked against a scheme allowlist.
 
 ## Install
 
@@ -45,7 +47,11 @@ The package ships ESM in `src/`, CJS in `cjs/`, and strict TypeScript declaratio
 
 ### `sanitizeHtml(input: string, options?: SanitizePolicy): string`
 
-Sanitizes an HTML string and returns canonical, idempotent HTML. Sanitizing the output again produces the same string.
+Sanitizes an HTML string and returns canonical, idempotent HTML. Sanitizing the output again with the same policy produces the same string, unless you set `idPrefix`, which is added each time.
+
+Paragraphs, list items, definitions and table cells may leave out their end tag, as HTML allows: `<ul><li>One<li>Two</ul>` becomes `<ul><li>One</li><li>Two</li></ul>`. Any other misplaced end tag is ignored. A space inside a link is written as `%20`.
+
+An element such as `<form>`, `<svg>` or `<slot>` is removed with everything inside it. If its end tag is missing, the rest of the document is removed too.
 
 ### `stripHtml(input: string, options?: SanitizePolicy): string`
 
@@ -70,13 +76,13 @@ Thrown for non-string input (`INVALID_INPUT`), invalid policies (`INVALID_POLICY
 | --- | --- | --- |
 | `allowedTags` | prose set | Tag names to keep. Everything else is unwrapped; dangerous subtrees are dropped. |
 | `allowedAttributes` | small per-tag set | Attribute allowlist scoped by tag name. |
-| `allowedSchemes` | `https:`, `http:`, `mailto:` | URL schemes accepted by `href`, `src`, `cite` and `poster`. |
+| `allowedSchemes` | `https:`, `http:`, `mailto:` | URL schemes accepted by `href`, `src`, `cite` and `poster`. Write the colon: `'https'` without it matches nothing. An attribute such as `srcset` is not checked if you allow it. |
 | `allowProtocolRelative` | `false` | Permit `//host/path` URLs. |
 | `allowRelativeUrls` | `true` | Permit `/path`, `./path`, `?q`, `#fragment`. |
-| `allowStyle` | `false` | Permit the `style` attribute. Off by default because it enables CSS-based attacks. |
+| `allowStyle` | `false` | Permit the `style` attribute. Off by default because it enables CSS-based attacks. You must also list `style` in `allowedAttributes`. |
 | `allowId` / `allowName` | `false` | Permit `id` / `name` attributes, with DOM clobbering checks. |
 | `idPrefix` | `''` | Prefix applied to allowed `id` and `name` values. |
-| `clobberBlocklist` | built-in set | Names rejected for `id` and `name` to prevent DOM clobbering. |
+| `clobberBlocklist` | built-in set | Names rejected for `id` and `name` to prevent DOM clobbering. The list is not complete, so set `idPrefix` as well when you allow either attribute. |
 | `maxInputBytes` | `524288` | UTF-8 input size limit. |
 | `maxDepth` | `64` | Element nesting limit. |
 | `maxTokens` | `100000` | Tokenizer output limit. |
@@ -108,10 +114,10 @@ Text nodes serialize with `<`, `>`, `&`, `"` and `'` escaped. Attribute values a
 
 ```sh
 npm run build   # regenerate cjs/ from src/
-npm test        # Node test runner, 190 tests
+npm test        # Node test runner, 220 tests
 ```
 
-Runtime dependencies: none. Dev dependencies: none. CI runs on Node 18, 20, 22 and 24 across Linux and Windows.
+Runtime dependencies: none. The fuzz tests need `npm ci` first and run with `npm run test:fuzz`. CI runs on Node 18, 20, 22 and 24 across Linux and Windows.
 
 ## License
 
