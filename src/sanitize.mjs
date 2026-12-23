@@ -123,14 +123,38 @@ function normalizeList(value, label) {
   });
 }
 
-/** Remove ASCII controls and HTML whitespace from a URL before validation. */
+function isIgnorableInUrl(ch) {
+  const code = ch.codePointAt(0);
+  return code <= 0x20 || code === 0x7f || (code >= 0x80 && code <= 0x9f);
+}
+
+/**
+ * Trim a URL, remove the control characters inside it and write each inner
+ * space as %20, as browsers do. Deleting a space would change the address.
+ */
+function writableUrl(value) {
+  const chars = [...value];
+  let start = 0;
+  let end = chars.length;
+  while (start < end && isIgnorableInUrl(chars[start])) start += 1;
+  while (end > start && isIgnorableInUrl(chars[end - 1])) end -= 1;
+  let out = '';
+  for (const ch of chars.slice(start, end)) {
+    if (ch === ' ') out += '%20';
+    else if (!isIgnorableInUrl(ch)) out += ch;
+  }
+  return out;
+}
+
+/**
+ * The strictest reading of a URL, used only to decide: references are decoded
+ * once more, and ASCII controls and HTML whitespace are removed.
+ */
 function canonicalizeUrl(raw) {
   const decoded = decodeReferences(raw);
   let out = '';
   for (const ch of decoded) {
-    const code = ch.codePointAt(0);
-    if (code <= 0x20 || code === 0x7f || (code >= 0x80 && code <= 0x9f)) continue;
-    out += ch;
+    if (!isIgnorableInUrl(ch)) out += ch;
   }
   return out;
 }
@@ -147,11 +171,21 @@ function isClobbering(name, policy) {
   return false;
 }
 
+/**
+ * A URL is kept only when its strictest reading and the form that is written
+ * both pass. The written form is read strictly too, so a second pass agrees.
+ */
 function sanitizeUrl(raw, policy) {
-  const url = canonicalizeUrl(raw);
+  if (checkUrl(canonicalizeUrl(decodeReferences(raw)), policy) === null) return null;
+  const url = checkUrl(writableUrl(decodeReferences(raw, true)), policy);
+  if (url === null || checkUrl(canonicalizeUrl(url), policy) === null) return null;
+  return url;
+}
+
+function checkUrl(url, policy) {
   if (url === '' || url === '#') return url;
   // Windows drive-letter forms and backslash smuggling are rejected before
-  // every scheme or protocol-relative branch. canonicalizeUrl has already
+  // every scheme or protocol-relative branch. Both callers have already
   // removed C0 controls, so the control test is a defense-in-depth invariant.
   if (/^[A-Za-z]:/.test(url) || url.includes('\\') || /[\u0000-\u001f]/.test(url)) return null;
   if (url.startsWith('//')) {
@@ -186,7 +220,7 @@ function canonicalizeAttribute(name, rawValue, tag, policy) {
       return null;
     }
   }
-  const value = rawValue === null ? '' : decodeReferences(rawValue);
+  const value = rawValue === null ? '' : decodeReferences(rawValue, true);
   if (name === 'id' || name === 'name') {
     const allow = name === 'id' ? policy.allowId : policy.allowName;
     if (!allow) return null;
@@ -194,7 +228,7 @@ function canonicalizeAttribute(name, rawValue, tag, policy) {
     return [name, `${policy.idPrefix}${value}`.trim()];
   }
   if (URL_ATTRIBUTES.has(name)) {
-    const checked = sanitizeUrl(value, policy);
+    const checked = sanitizeUrl(rawValue === null ? '' : rawValue, policy);
     if (checked === null) return null;
     return [name, checked];
   }

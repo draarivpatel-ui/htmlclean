@@ -109,8 +109,12 @@ function numericValue(codePoint) {
   return String.fromCodePoint(codePoint);
 }
 
-/** Decode character references in one HTML-compatible pass. */
-export function decodeReferences(value) {
+/**
+ * Decode character references in one HTML-compatible pass. In an attribute, a
+ * name without a semicolon stays as it is when "=" or a letter or digit
+ * follows, as in "?a=1&copy=2".
+ */
+export function decodeReferences(value, inAttribute = false) {
   if (typeof value !== 'string' || value.indexOf('&') === -1) return value;
   let out = '';
   let i = 0;
@@ -169,6 +173,7 @@ export function decodeReferences(value) {
       for (let end = cursor; end > i + 1; end -= 1) {
         const candidate = value.slice(i + 1, end);
         if (NO_SEMI.has(candidate) && Object.prototype.hasOwnProperty.call(NAMED, candidate)) {
+          if (inAttribute && /[A-Za-z0-9=]/.test(value[end] || '')) break;
           out += NAMED[candidate];
           i = end;
           matched = true;
