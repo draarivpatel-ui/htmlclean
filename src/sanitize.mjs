@@ -22,6 +22,67 @@ const ALWAYS_DROP = new Set([
   'param', 'map', 'area', 'source', 'track', 'col', 'colgroup',
 ]);
 
+// Blocks whose start tag closes an open paragraph, and whose end tag closes the
+// paragraphs, list items and definitions left open inside them.
+const BLOCKS = new Set([
+  'address', 'article', 'aside', 'blockquote', 'center', 'dd', 'details',
+  'dialog', 'dir', 'div', 'dl', 'dt', 'fieldset', 'figcaption', 'figure',
+  'footer', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr',
+  'li', 'main', 'menu', 'nav', 'ol', 'p', 'pre', 'search', 'section',
+  'summary', 'table', 'ul',
+]);
+const OPTIONAL_END = new Set(['p', 'li', 'dt', 'dd']);
+
+// Table parts, and what else the end tag of each one closes.
+const TABLE_PARTS = ['caption', 'td', 'th', 'tr', 'tbody', 'thead', 'tfoot'];
+const TABLE_END = new Map([
+  ['caption', new Set()],
+  ['td', new Set()],
+  ['th', new Set()],
+  ['tr', new Set(['td', 'th'])],
+  ['tbody', new Set(['td', 'th', 'tr'])],
+  ['thead', new Set(['td', 'th', 'tr'])],
+  ['tfoot', new Set(['td', 'th', 'tr'])],
+  ['table', new Set(TABLE_PARTS)],
+]);
+
+// Elements that a start tag closes when they are the innermost open element.
+const START_CLOSES = new Map([
+  ['li', new Set(['li'])],
+  ['dt', new Set(['dt', 'dd'])],
+  ['dd', new Set(['dt', 'dd'])],
+  ['td', new Set(['td', 'th', 'caption'])],
+  ['th', new Set(['td', 'th', 'caption'])],
+  ['tr', new Set(['td', 'th', 'tr', 'caption'])],
+  ['tbody', new Set(TABLE_PARTS)],
+  ['thead', new Set(TABLE_PARTS)],
+  ['tfoot', new Set(TABLE_PARTS)],
+]);
+const NOTHING = new Set();
+
+/** True when a start tag closes the innermost open element, as in a browser. */
+function startCloses(name, openTags) {
+  const top = openTags[openTags.length - 1];
+  const targets = START_CLOSES.get(name) || NOTHING;
+  if (targets.has(top)) return true;
+  return top === 'p' && (BLOCKS.has(name) || targets.has(openTags[openTags.length - 2]));
+}
+
+/**
+ * Index of the open element that an end tag closes, or -1 to ignore the tag.
+ * Only elements whose own end tag is optional are closed on the way, so a
+ * misplaced end tag never closes formatting or an unrelated block.
+ */
+function endTagTarget(name, openTags) {
+  let index = openTags.length - 1;
+  if (BLOCKS.has(name) || TABLE_END.has(name)) {
+    const inTable = TABLE_END.get(name) || NOTHING;
+    while (index >= 0 && openTags[index] !== name &&
+           (OPTIONAL_END.has(openTags[index]) || inTable.has(openTags[index]))) index -= 1;
+  }
+  return index >= 0 && openTags[index] === name ? index : -1;
+}
+
 const URL_ATTRIBUTES = new Set(['href', 'src', 'cite', 'poster', 'action', 'background']);
 
 const DEFAULT_ALLOWED_TAGS = new Set([
@@ -290,6 +351,11 @@ export function sanitizeWithPolicy(input, policy) {
     out += escapeCanonical(decodeReferences(value));
   }
 
+  function closeInnermost() {
+    out += `</${openTags.pop()}>`;
+    depth -= 1;
+  }
+
   for (const token of tokens) {
     if (token.type === 'text' || token.type === 'cdata') {
       emitText(token.value);
@@ -304,12 +370,8 @@ export function sanitizeWithPolicy(input, policy) {
         continue;
       }
       if (VOID_ELEMENTS.has(name)) continue;
-      const last = openTags[openTags.length - 1];
-      if (last === name) {
-        out += `</${name}>`;
-        openTags.pop();
-        depth -= 1;
-      }
+      const target = endTagTarget(name, openTags);
+      while (target !== -1 && openTags.length > target) closeInnermost();
       continue;
     }
 
@@ -331,6 +393,7 @@ export function sanitizeWithPolicy(input, policy) {
       continue;
     }
     if (dropDepth > 0) continue;
+    while (startCloses(name, openTags)) closeInnermost();
 
     const attributes = [];
     const seen = new Set();

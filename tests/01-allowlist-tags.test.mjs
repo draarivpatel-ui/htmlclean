@@ -29,13 +29,13 @@ test('dangerous elements lose their content entirely', () => {
 });
 
 test('self-closing and void elements are handled', () => {
-  assert.equal(sanitizeHtml('<p>a<br>b<hr>c</p>'), '<p>a<br>b<hr>c</p>');
+  assert.equal(sanitizeHtml('<p>a<br>b<hr>c</p>'), '<p>a<br>b</p><hr>c');
   assert.equal(sanitizeHtml('a<br/>b'), 'a<br>b');
   assert.equal(sanitizeHtml('<br><br><br>'), '<br><br><br>');
 });
 
 test('unclosed tags are closed canonically', () => {
-  assert.equal(sanitizeHtml('<p>one<p>two'), '<p>one<p>two</p></p>');
+  assert.equal(sanitizeHtml('<p>one<p>two'), '<p>one</p><p>two</p>');
   assert.equal(sanitizeHtml('<blockquote><b>bold'), '<blockquote><b>bold</b></blockquote>');
   assert.equal(sanitizeHtml('<p>text'), '<p>text</p>');
 });
