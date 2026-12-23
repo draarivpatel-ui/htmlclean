@@ -136,7 +136,8 @@ function canonicalizeUrl(raw) {
 }
 
 function isClobbering(name, policy) {
-  const lower = name.toLowerCase();
+  // The value is trimmed when it is written, so compare the trimmed form.
+  const lower = name.trim().toLowerCase();
   if (policy.clobberBlocklist.has(lower)) return true;
   // DOM clobbering via dotted paths: name="a.b" or name="a/b".
   if (/[./]/.test(lower)) {
