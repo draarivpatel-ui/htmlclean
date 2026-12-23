@@ -3,7 +3,7 @@ const { tokenize } = require('./tokenizer.cjs');
 const { HtmlCleanError } = require('./errors.cjs');
 
 const VOID_ELEMENTS = new Set([
-  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
+  'area', 'base', 'br', 'col', 'embed', 'frame', 'hr', 'img', 'input', 'link',
   'meta', 'param', 'source', 'track', 'wbr',
 ]);
 

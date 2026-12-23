@@ -10,7 +10,7 @@ const RAW_TEXT_ELEMENTS = new Set([
 ]);
 
 const SELF_CLOSING_HINT = new Set([
-  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
+  'area', 'base', 'br', 'col', 'embed', 'frame', 'hr', 'img', 'input', 'link',
   'meta', 'param', 'source', 'track', 'wbr',
 ]);
 
