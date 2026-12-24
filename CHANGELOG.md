@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (not released yet)
+## 0.2.0 (2026-12-24)
 
 The output changes for some inputs, so stored or compared results may differ from 0.1.0.
 
