@@ -78,7 +78,7 @@ Thrown for non-string input (`INVALID_INPUT`), invalid policies (`INVALID_POLICY
 | `allowedAttributes` | small per-tag set | Attribute allowlist scoped by tag name. |
 | `allowedSchemes` | `https:`, `http:`, `mailto:` | URL schemes accepted by `href`, `src`, `cite` and `poster`. Write the colon: `'https'` without it matches nothing. An attribute such as `srcset` is not checked if you allow it. |
 | `allowProtocolRelative` | `false` | Permit `//host/path` URLs. |
-| `allowRelativeUrls` | `true` | Permit `/path`, `./path`, `?q`, `#fragment`. |
+| `allowRelativeUrls` | `true` | Permit `/path`, `./path`, `?q`, `#fragment`. When this is `false`, `http:` and `https:` links need both slashes because a browser reads `https:logout` against the current page. |
 | `allowStyle` | `false` | Permit the `style` attribute. Off by default because it enables CSS-based attacks. You must also list `style` in `allowedAttributes`. |
 | `allowId` / `allowName` | `false` | Permit `id` / `name` attributes, with DOM clobbering checks. |
 | `idPrefix` | `''` | Prefix applied to allowed `id` and `name` values. |

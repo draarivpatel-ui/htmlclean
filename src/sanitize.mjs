@@ -259,6 +259,8 @@ function checkUrl(url, policy) {
   if (colonIndex !== -1 && (firstDelimiter === -1 || colonIndex < firstDelimiter)) {
     const scheme = url.slice(0, colonIndex + 1).toLowerCase();
     if (!policy.allowedSchemes.has(scheme)) return null;
+    if ((scheme === 'http:' || scheme === 'https:') && !policy.allowRelativeUrls &&
+        !url.startsWith('//', scheme.length)) return null;
     return url;
   }
   if (policy.allowRelativeUrls) return url;

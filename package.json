@@ -1,6 +1,6 @@
 {
   "name": "@aarivbuildz/htmlclean",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-dependency allowlist HTML sanitizer for server and edge runtimes, with a real tokenizer and canonical serializer",
   "type": "module",
   "license": "MIT",
