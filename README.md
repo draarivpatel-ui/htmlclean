@@ -114,7 +114,7 @@ Text nodes serialize with `<`, `>`, `&`, `"` and `'` escaped. Attribute values a
 
 ```sh
 npm run build   # regenerate cjs/ from src/
-npm test        # Node test runner, 220 tests
+npm test        # Node test runner
 ```
 
 Runtime dependencies: none. The fuzz tests need `npm ci` first and run with `npm run test:fuzz`. CI runs on Node 18, 20, 22 and 24 across Linux and Windows.

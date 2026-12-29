@@ -117,24 +117,24 @@ test('token limit breaches are typed HtmlCleanError instances', () => {
 
 test('repeated raw-text regions scale linearly, not quadratically', () => {
   // Each script region used to trigger input.toLowerCase() over the whole
-  // document, so N regions cost O(n * N). Compare 4x growth: linear lands
-  // near 4x, the old code near 16x. Minimum of three runs dampens jitter.
+  // document, so N regions cost O(n * N). Compare 8x growth: linear lands
+  // near 8x, the old code near 64x. The best of eight runs dampens jitter.
   const build = (bytes) => '<script>x</script>'.repeat(Math.floor(bytes / 18));
   const measure = (input) => {
     let best = Infinity;
-    for (let i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 8; i += 1) {
       const start = performance.now();
       sanitizeHtml(input);
       best = Math.min(best, performance.now() - start);
     }
     return best;
   };
-  const small = build(128 * 1024);
+  const small = build(64 * 1024);
   const large = build(512 * 1024);
   const smallTime = measure(small);
   const largeTime = measure(large);
   const ratio = largeTime / Math.max(smallTime, 1);
-  assert.ok(ratio < 12, `expected linear scaling, got ${ratio.toFixed(1)}x ` +
+  assert.ok(ratio < 30, `expected linear scaling, got ${ratio.toFixed(1)}x ` +
     `(${smallTime.toFixed(1)}ms -> ${largeTime.toFixed(1)}ms)`);
   assert.ok(largeTime < 2000, `512KB of raw-text regions took ${largeTime.toFixed(1)}ms`);
 });
