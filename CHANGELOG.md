@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 (DATE)
+
+### Fixed
+
+- Type declarations now include `DROP_CONTENT_ELEMENTS`, `decodeReferences` and `escapeCanonical`.
+
 ## 0.2.1 (2026-12-24)
 
 ### Security

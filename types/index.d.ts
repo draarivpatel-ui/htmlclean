@@ -62,3 +62,9 @@ export declare function createSanitizer(policy?: SanitizePolicy): BoundSanitizer
 export declare const STRICT_POLICY: Readonly<SanitizePolicy>;
 /** Article and blog preset: headings, lists, tables and common prose markup. */
 export declare const PROSE_POLICY: Readonly<SanitizePolicy>;
+/** Elements whose contents are discarded rather than sanitized. */
+export declare const DROP_CONTENT_ELEMENTS: ReadonlySet<string>;
+/** Decode HTML character references in one pass. */
+export declare function decodeReferences(value: string, inAttribute?: boolean): string;
+/** Escape the characters that can change markup context. */
+export declare function escapeCanonical(value: string): string;
